@@ -1,31 +1,32 @@
 {
-  "name": "DynamicDeviceDetectorCache",
-  "description": "Makes tracking faster by detecting many devices, operating systems, bots, and browsers from a cache.",
-  "version": "5.0.0",
-  "theme": false,
-  "require": {
-    "matomo": ">=5.0.0-rc1,<6.0.0-b1"
-  },
-  "authors": [
-    {
-      "name": "Oliver Bestmann"
-    }
-  ],
-  "support": {
-    "issues": "https://github.com/oliverbestmann/DynamicDeviceDetectorCache/issues",
-    "source": "https://github.com/oliverbestmann/DynamicDeviceDetectorCache"
-  },
-  "homepage": "https://github.com/oliverbestmann/DynamicDeviceDetectorCache",
-  "license": "GPL v3+",
-  "keywords": [
-    "device",
-    "detector",
-    "tracking",
-    "performance"
-  ],
-  "archive": {
-    "exclude": [
-      "/.git"
+    "name": "DynamicDeviceDetectorCache",
+    "description": "Makes tracking faster by detecting many devices, operating systems, bots, and browsers from a cache.",
+    "version": "5.1.0",
+    "theme": false,
+    "require": {
+        "php": ">=7.4.0",
+        "matomo": ">=5.0.0-rc1,<6.0.0-b1"
+    },
+    "authors": [
+        {
+            "name": "Oliver Bestmann"
+        },
+        {
+            "name": "Digitalist",
+            "email": "cloud@digitalist.com",
+            "homepage": "https://digitalist.cloud"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/issues",
+        "source": "https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache"
+    },
+    "homepage": "https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "device",
+        "detector",
+        "tracking",
+        "performance"
     ]
-  }
 }

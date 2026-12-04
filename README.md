@@ -1,32 +1,74 @@
 # DynamicDeviceDetectorCache Plugin for Matomo
 
+[![PHPCS check](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/phpcs.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/phpcs.yaml)
+[![Semgrep OSS scan](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/semgrep.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/semgrep.yaml)
+[![Test plugin with Matomo](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/matomo.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/matomo.yaml)
+[![PHPStan check](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/phpstan.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/MatomoPlugin-DynamicDeviceDetectorCache/actions/workflows/phpstan.yaml)
+
 ## Description
 
-Makes device detection in Matomo faster by having cached entries for recently seen user agents.
+Makes tracking faster by detecting each device, operating system, bot and browser once, and
+answering from a cache after that.
 
-By default, Matomo runs thousands of regular expressions for each tracking request to detect what Browser, Device, Operating system, ... is being used and to detect if a user agent is a bot or not.
+Matomo runs thousands of regular expressions for each tracking request to find out which
+browser, device and operating system a user agent is. With this plugin the result is kept in
+Matomo's cache the first time a user agent is seen, and read from there until it expires.
 
-This plugin changes this by first looking if a cached result exists for the particular user agent and if so, directly loads the result from the cache.
-The difference to the existing `DeviceDetectorCache` plugin is that this plugin doesn't need any setup. No need to learn user agents
-from a log file.
+Unlike the `DeviceDetectorCache` plugin, nothing is learned from an access log and no command
+has to run: every user agent is cached, as it comes in. Use one of the two plugins, not both.
 
-For us, this speeds up the tracking request by a factor of 5x.
+## Setup
 
-### How to set it up
+The plugin stores its entries in Matomo's cache, so that cache has to be one that all web
+servers share. Set it to Redis or Valkey in `config/config.ini.php`:
 
-You should be using redis for caching. The plugin might also work with file based caching, but we have not tested that.
+```ini
+[Cache]
+backend = chained
 
-#### Config setup
+[ChainedCache]
+backends[] = array
+backends[] = redis
 
-You can configure these values in your `config/config.ini.php`
-
+[RedisCache]
+host = "<host>"
+port = 6379
+database = 14
 ```
+
+Use a database of its own: clearing Matomo's cache empties it. With QueuedTracking, do not use
+the database of the queue.
+
+Then activate the plugin:
+
+```sh
+./console plugin:activate DynamicDeviceDetectorCache
+```
+
+Nothing is kept between requests while Matomo's development mode is on, because Matomo then
+caches in memory only.
+
+## Configuration
+
+```ini
 [DynamicDeviceDetectorCache]
-cache_ttl_in_seconds = 300
+; Seconds an entry is kept. Default: one day.
+cache_ttl_in_seconds = 86400
 ```
+
+An entry is small, but there is one for each user agent, and bots send many different ones.
+Give Redis or Valkey a memory limit and an eviction policy such as `allkeys-lru`, so the
+entries used least are dropped first.
+
+Entries are not used after an update of Matomo's device detector, so new detections apply at
+once.
 
 ## Credits
 
-* [Original DeviceDetectorCache plugin](https://github.com/matomo-org/plugin-DeviceDetectorCache)
-* [PHP Device Detector library](https://github.com/matomo-org/device-detector/)
-* [Matomo - Open Source Web Analytics](https://matomo.org)
+- [Oliver Bestmann](https://github.com/oliverbestmann/DynamicDeviceDetectorCache), who wrote the plugin
+- [DeviceDetectorCache plugin](https://github.com/matomo-org/plugin-DeviceDetectorCache)
+- [Device Detector library](https://github.com/matomo-org/device-detector/)
+
+## License
+
+GPL v3 or later, see [LICENSE.md](LICENSE.md).
